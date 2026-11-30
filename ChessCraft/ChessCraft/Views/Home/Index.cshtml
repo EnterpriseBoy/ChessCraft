@@ -1,0 +1,271 @@
+﻿@model ChessCraft.Models.ViewModels.HomeViewModel
+
+@{
+    ViewData["Title"] = "ChessCraft";
+}
+
+<link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/cm-chessboard@8/assets/chessboard.css" />
+
+<div class="container mt-4">
+
+    <div class="text-center mb-4">
+        <h1 class="display-4">ChessCraft</h1>
+        <p class="lead text-muted">Chess Problem Generator</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+
+                    <form method="get"
+                          asp-controller="Home"
+                          asp-action="Index">
+
+                        <label for="problemId" class="form-label fw-bold">
+                            Select a Chess Problem
+                        </label>
+
+                        <select id="problemId"
+                                name="problemId"
+                                class="form-select"
+                                onchange="this.form.submit()">
+
+                            <option value="">-- Choose a problem --</option>
+
+                            @foreach (var problem in Model.Problems)
+                            {
+                                if (problem.Id == Model.SelectedProblemId)
+                                {
+                                    <option value="@problem.Id" selected>
+                                        @problem.Id - @problem.Title
+                                    </option>
+                                }
+                                else
+                                {
+                                    <option value="@problem.Id">
+                                        @problem.Id - @problem.Title
+                                    </option>
+                                }
+                            }
+
+                        </select>
+
+                    </form>
+
+                </div>
+            </div>
+
+            @if (Model.SelectedProblem != null)
+            {
+                <div class="card shadow-sm">
+
+                    <div class="card-header bg-dark text-white">
+                        <h4 class="mb-0">
+                            @Model.SelectedProblem.Title
+                        </h4>
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="row">
+
+                            <div class="col-md-7">
+
+                                <div id="chessboard"></div>
+
+                                @if (Model.Solutions.Any())
+                                {
+                                    <div class="text-center mt-4">
+
+                                        <button type="button"
+                                                id="btnShowSolution"
+                                                class="btn btn-primary">
+                                            Show Solution
+                                        </button>
+
+                                    </div>
+
+                                    <div id="solutionSection"
+                                         class="mt-4"
+                                         style="display:none;">
+
+                                        <div class="card border-success">
+
+                                            <div class="card-header bg-success text-white">
+                                                <strong>Solution</strong>
+                                            </div>
+
+                                            <div class="card-body">
+
+                                                @foreach (var move in Model.Solutions)
+                                                {
+                                                    <div class="mb-3">
+
+                                                        <div>
+                                                            @if (move.Side == "W")
+                                                            {
+                                                                <strong>@move.MoveNumber.</strong>
+                                                            }
+                                                            else
+                                                            {
+                                                                <strong>@move.MoveNumber...</strong>
+                                                            }
+
+                                                            <span class="ms-2 fs-5 fw-bold">
+                                                                @move.Move
+                                                            </span>
+                                                        </div>
+
+                                                        <div class="small text-muted mt-1">
+                                                            @move.FromSquare → @move.ToSquare
+                                                        </div>
+
+                                                        @if (!string.IsNullOrWhiteSpace(move.Comment))
+                                                        {
+                                                            <div class="mt-1">
+                                                                @move.Comment
+                                                            </div>
+                                                        }
+
+                                                    </div>
+                                                }
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+                                }
+
+                            </div>
+
+                            <div class="col-md-5">
+
+                                <div class="mb-3">
+                                    <strong>Level</strong>
+                                    <div>
+                                        @Model.SelectedProblem.Level
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <strong>Problem Type</strong>
+                                    <div>
+                                        @Model.SelectedProblem.ProblemType
+                                    </div>
+                                </div>
+
+                                @if (!string.IsNullOrWhiteSpace(Model.SelectedProblem.Description))
+                                {
+                                    <hr />
+
+                                    <div class="mb-3">
+
+                                        <h5>Description</h5>
+
+                                        <p>
+                                            @Model.SelectedProblem.Description
+                                        </p>
+
+                                    </div>
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(Model.SelectedProblem.Hint))
+                                {
+                                    <hr />
+
+                                    <div class="mb-3">
+
+                                        <h5>Hint</h5>
+
+                                        <p>
+                                            @Model.SelectedProblem.Hint
+                                        </p>
+
+                                    </div>
+                                }
+
+                                @if (!string.IsNullOrWhiteSpace(Model.SelectedProblem.History))
+                                {
+                                    <hr />
+
+                                    <div>
+
+                                        <h5>History</h5>
+
+                                        <p>
+                                            @Model.SelectedProblem.History
+                                        </p>
+
+                                    </div>
+                                }
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="card-footer text-muted">
+                        Problem #@Model.SelectedProblem.Id
+                    </div>
+
+                </div>
+            }
+            else
+            {
+                <div class="text-center text-muted mt-5">
+                    <h4>Select a chess problem to begin</h4>
+                </div>
+            }
+
+        </div>
+    </div>
+
+</div>
+
+@if (Model.SelectedProblem != null && !string.IsNullOrWhiteSpace(Model.Fen))
+{
+    <script type="module">
+
+        import { Chessboard } from "https://cdn.jsdelivr.net/npm/cm-chessboard@8/src/Chessboard.js";
+
+        const board = new Chessboard(
+            document.getElementById("chessboard"),
+            {
+                position: "@Model.Fen",
+                assetsUrl: "https://cdn.jsdelivr.net/npm/cm-chessboard@8/assets/"
+            }
+        );
+
+    </script>
+}
+
+@if (Model.Solutions.Any())
+{
+    <script>
+
+        document.getElementById("btnShowSolution")?.addEventListener("click", function () {
+
+            const solutionSection = document.getElementById("solutionSection");
+
+            if (solutionSection.style.display === "none") {
+
+                solutionSection.style.display = "block";
+                this.textContent = "Hide Solution";
+
+            }
+            else {
+
+                solutionSection.style.display = "none";
+                this.textContent = "Show Solution";
+
+            }
+
+        });
+
+    </script>
+}
