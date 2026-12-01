@@ -29,3 +29,55 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+
+/* ========================================
+   ChessCraft
+   ======================================== */
+
+#chessboard {
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* ========================================
+   Solution
+   ======================================== */
+
+#solutionSection .row {
+    align-items: stretch;
+}
+
+.solution-step {
+    display: flex;
+}
+
+    .solution-step .card {
+        display: flex;
+        width: 100%;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    .solution-step .card-body {
+        flex-grow: 1;
+    }
+
+.solution-board {
+    width: 100%;
+    max-width: 360px;
+    margin: 0 auto;
+}
+
+.move-arrow-text {
+    font-family: monospace;
+    font-size: 0.95rem;
+    white-space: nowrap;
+}
+
+.solution-comment {
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    word-break: normal;
+}

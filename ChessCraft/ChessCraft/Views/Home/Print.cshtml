@@ -1,0 +1,933 @@
+﻿@using System.Text.Json
+@model ChessCraft.Models.ViewModels.HomeViewModel
+
+@{
+    Layout = null;
+
+    var orderedSolutions = Model.Solutions
+        .OrderBy(solution => solution.MoveOrder)
+        .ToList();
+
+    var solutionData = orderedSolutions
+        .Select(solution => new
+        {
+            solution.MoveNumber,
+            solution.MoveOrder,
+            solution.Side,
+            solution.Move,
+            solution.FromSquare,
+            solution.ToSquare,
+            solution.Comment
+        })
+        .ToList();
+
+    var sideToMove =
+        Model.ProblemLayout?.SideToMove.Equals(
+            "B",
+            StringComparison.OrdinalIgnoreCase) == true
+                ? "Black to move"
+                : "White to move";
+}
+
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0" />
+
+    <title>
+        ChessCraft - @Model.SelectedProblem?.Title
+    </title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/cm-chessboard@8/assets/chessboard.css" />
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/cm-chessboard@8/assets/extensions/arrows/arrows.css" />
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            background: #ffffff;
+            color: #111111;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            width: 100%;
+        }
+
+        .print-page {
+            width: 190mm;
+            min-height: 277mm;
+            margin: 0 auto;
+            padding: 0;
+            background: #ffffff;
+        }
+
+        .page-heading {
+            margin: 0 0 8mm;
+            text-align: center;
+        }
+
+        .brand {
+            margin: 0 0 3mm;
+            font-size: 24pt;
+            font-weight: 700;
+            line-height: 1.1;
+        }
+
+        .problem-title {
+            margin: 0 0 3mm;
+            font-size: 18pt;
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .problem-description {
+            max-width: 160mm;
+            margin: 0 auto;
+            font-size: 11pt;
+            line-height: 1.4;
+        }
+
+        .problem-page {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .problem-board-area {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        #chessboard {
+            width: 145mm;
+            max-width: 145mm;
+            margin: 5mm auto 0;
+        }
+
+        .side-to-move {
+            margin-top: 5mm;
+            text-align: center;
+            font-size: 14pt;
+            font-weight: 700;
+        }
+
+        .problem-reference {
+            margin-top: auto;
+            padding-top: 8mm;
+            text-align: center;
+            color: #555555;
+            font-size: 9pt;
+        }
+
+        .solution-page {
+            padding-top: 0;
+        }
+
+        .solution-heading {
+            margin-bottom: 6mm;
+            text-align: center;
+        }
+
+            .solution-heading .brand {
+                margin-bottom: 2mm;
+                font-size: 20pt;
+            }
+
+            .solution-heading h2 {
+                margin: 0 0 2mm;
+                font-size: 18pt;
+                line-height: 1.1;
+            }
+
+            .solution-heading h3 {
+                margin: 0 0 2mm;
+                font-size: 13pt;
+                font-weight: 600;
+                line-height: 1.2;
+            }
+
+        .solution-instructions {
+            margin: 0;
+            color: #555555;
+            font-size: 9pt;
+        }
+
+        .solution-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 5mm 6mm;
+            width: 100%;
+            align-items: stretch;
+        }
+
+        .solution-step {
+            display: flex;
+            min-width: 0;
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+            .solution-step:last-child:nth-child(odd) {
+                grid-column: 1 / 3;
+                width: calc(50% - 3mm);
+                justify-self: center;
+            }
+
+        .solution-card {
+            display: flex;
+            width: 100%;
+            min-width: 0;
+            flex-direction: column;
+            overflow: hidden;
+            border: 0.3mm solid #999999;
+            border-radius: 2mm;
+            background: #ffffff;
+        }
+
+        .solution-card-header {
+            padding: 2.5mm 3mm;
+            border-bottom: 0.3mm solid #bbbbbb;
+            background: #f2f2f2;
+            font-size: 11pt;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .solution-card-body {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            padding: 3mm;
+        }
+
+        .solution-board {
+            width: 76mm;
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        .move-details {
+            margin-top: 2.5mm;
+            text-align: center;
+        }
+
+        .move-arrow-text {
+            font-family: Consolas, "Courier New", monospace;
+            font-size: 10pt;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .solution-comment {
+            margin: 1.5mm 0 0;
+            color: #555555;
+            font-size: 8.5pt;
+            line-height: 1.3;
+            overflow-wrap: anywhere;
+        }
+
+        .solution-card-footer {
+            margin-top: auto;
+            padding: 1.75mm 3mm;
+            border-top: 0.3mm solid #cccccc;
+            background: #fafafa;
+            color: #555555;
+            font-size: 8pt;
+        }
+
+        .message {
+            margin: 20mm auto;
+            padding: 6mm;
+            border: 0.3mm solid #cccccc;
+            text-align: center;
+            font-size: 12pt;
+        }
+
+        @@page {
+            size: A4 portrait;
+            margin: 10mm;
+        }
+
+        @@media print {
+            html,
+            body {
+                width: 210mm;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+            }
+
+            .print-page {
+                width: 190mm !important;
+                margin: 0 !important;
+            }
+
+            .problem-page {
+                min-height: 277mm !important;
+                break-after: page !important;
+                page-break-after: always !important;
+            }
+
+            .solution-page {
+                min-height: 277mm !important;
+            }
+
+            .solution-step,
+            .solution-card {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    @if (Model.SelectedProblem == null)
+    {
+        <main class="print-page">
+            <div class="message">
+                The selected chess problem could not be found.
+            </div>
+        </main>
+    }
+    else
+    {
+        <main>
+
+            <section class="print-page problem-page">
+
+                <header class="page-heading">
+
+                    <h1 class="brand">
+                        ChessCraft
+                    </h1>
+
+                    <h2 class="problem-title">
+                        @Model.SelectedProblem.Title
+                    </h2>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.SelectedProblem.Description))
+                    {
+                        <p class="problem-description">
+                            @Model.SelectedProblem.Description
+                        </p>
+                    }
+
+                </header>
+
+                <div class="problem-board-area">
+
+                    @if (!string.IsNullOrWhiteSpace(Model.Fen))
+                    {
+                        <div id="chessboard"></div>
+
+                        <div class="side-to-move">
+                            @sideToMove
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="message">
+                            There is no board layout for this problem.
+                        </div>
+                    }
+
+                </div>
+
+                <footer class="problem-reference">
+                    Problem #@Model.SelectedProblem.Id
+                </footer>
+
+            </section>
+
+            @if (orderedSolutions.Any())
+            {
+                <section class="print-page solution-page">
+
+                    <header class="solution-heading">
+
+                        <h1 class="brand">
+                            ChessCraft
+                        </h1>
+
+                        <h2>
+                            Solution
+                        </h2>
+
+                        <h3>
+                            @Model.SelectedProblem.Title
+                        </h3>
+
+                        <p class="solution-instructions">
+                            Follow the arrow through each move.
+                        </p>
+
+                    </header>
+
+                    <div class="solution-grid">
+
+                        @for (var index = 0; index < orderedSolutions.Count; index++)
+                        {
+                            var move = orderedSolutions[index];
+
+                            <article class="solution-step">
+
+                                <div class="solution-card">
+
+                                    <header class="solution-card-header">
+
+                                        @if (move.Side.Equals(
+                                                                    "W",
+                                                                    StringComparison.OrdinalIgnoreCase))
+                                        {
+                                            <span>
+                                                @move.MoveNumber. @move.Move
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span>
+                                                @move.MoveNumber... @move.Move
+                                            </span>
+                                        }
+
+                                    </header>
+
+                                    <div class="solution-card-body">
+
+                                        <div id="solutionBoard-@index"
+                                             class="solution-board">
+                                        </div>
+
+                                        <div class="move-details">
+
+                                            <div class="move-arrow-text">
+                                                @move.FromSquare.ToLowerInvariant()
+                                                →
+                                                @move.ToSquare.ToLowerInvariant()
+                                            </div>
+
+                                            @if (!string.IsNullOrWhiteSpace(move.Comment))
+                                            {
+                                                <p class="solution-comment">
+                                                    @move.Comment
+                                                </p>
+                                            }
+
+                                        </div>
+
+                                    </div>
+
+                                    <footer class="solution-card-footer">
+                                        Step @(index + 1) of @orderedSolutions.Count
+                                    </footer>
+
+                                </div>
+
+                            </article>
+                        }
+
+                    </div>
+
+                </section>
+            }
+
+        </main>
+    }
+
+    @if (Model.SelectedProblem != null &&
+        !string.IsNullOrWhiteSpace(Model.Fen))
+    {
+        <script type="module">
+
+            import {
+                Chessboard
+            } from "https://cdn.jsdelivr.net/npm/cm-chessboard@8/src/Chessboard.js";
+
+            import {
+                Arrows,
+                ARROW_TYPE
+            } from "https://cdn.jsdelivr.net/npm/cm-chessboard@8/src/extensions/arrows/Arrows.js";
+
+            const initialFen =
+                @Html.Raw(JsonSerializer.Serialize(Model.Fen));
+
+            const solutionMoves =
+                @Html.Raw(JsonSerializer.Serialize(solutionData));
+
+            window.chessCraftPrintReady = false;
+
+            try {
+
+                createMainBoard();
+                await createSolutionBoards();
+                await waitForBoardsToRender();
+
+                window.chessCraftPrintReady = true;
+
+            }
+            catch (error) {
+
+                console.error(
+                    "ChessCraft print rendering failed.",
+                    error
+                );
+
+                window.chessCraftPrintError =
+                    error instanceof Error
+                        ? error.message
+                        : String(error);
+
+            }
+
+            function createMainBoard() {
+
+                const boardElement =
+                    document.getElementById("chessboard");
+
+                if (!boardElement) {
+                    return;
+                }
+
+                new Chessboard(
+                    boardElement,
+                    {
+                        position: initialFen,
+                        assetsUrl: "https://cdn.jsdelivr.net/npm/cm-chessboard@8/assets/"
+                    }
+                );
+
+            }
+
+            async function createSolutionBoards() {
+
+                let currentFen = initialFen;
+
+                for (
+                    let index = 0;
+                    index < solutionMoves.length;
+                    index++
+                ) {
+
+                    const move = solutionMoves[index];
+
+                    const boardElement =
+                        document.getElementById(
+                            `solutionBoard-${index}`
+                        );
+
+                    if (!boardElement) {
+                        continue;
+                    }
+
+                    const solutionBoard =
+                        new Chessboard(
+                            boardElement,
+                            {
+                                position: currentFen,
+                                assetsUrl: "https://cdn.jsdelivr.net/npm/cm-chessboard@8/assets/",
+                                extensions: [
+                                    {
+                                        class: Arrows
+                                    }
+                                ]
+                            }
+                        );
+
+                    solutionBoard.addArrow(
+                        ARROW_TYPE.success,
+                        move.FromSquare.toLowerCase(),
+                        move.ToSquare.toLowerCase()
+                    );
+
+                    currentFen = applyMoveToFen(
+                        currentFen,
+                        move.FromSquare,
+                        move.ToSquare,
+                        move.Move
+                    );
+
+                }
+
+            }
+
+            function waitForBoardsToRender() {
+
+                return new Promise((resolve, reject) => {
+
+                    const expectedBoardCount =
+                        1 + solutionMoves.length;
+
+                    const startedAt =
+                        Date.now();
+
+                    const checkBoards = () => {
+
+                        const renderedBoards =
+                            document.querySelectorAll(
+                                "#chessboard svg, .solution-board svg"
+                            );
+
+                        if (renderedBoards.length >= expectedBoardCount) {
+
+                            window.requestAnimationFrame(() => {
+
+                                window.requestAnimationFrame(resolve);
+
+                            });
+
+                            return;
+                        }
+
+                        if (Date.now() - startedAt > 15000) {
+
+                            reject(
+                                new Error(
+                                    `Expected ${expectedBoardCount} chessboards, but ${renderedBoards.length} rendered.`
+                                )
+                            );
+
+                            return;
+                        }
+
+                        window.setTimeout(
+                            checkBoards,
+                            100
+                        );
+
+                    };
+
+                    checkBoards();
+
+                });
+
+            }
+
+            function applyMoveToFen(
+                fen,
+                fromSquare,
+                toSquare,
+                notation
+            ) {
+
+                const fenParts =
+                    fen.split(" ");
+
+                const board =
+                    fenToBoard(fenParts[0]);
+
+                const from =
+                    squareToIndexes(fromSquare);
+
+                const to =
+                    squareToIndexes(toSquare);
+
+                if (!from || !to) {
+                    return fen;
+                }
+
+                const movingPiece =
+                    board[from.rank][from.file];
+
+                if (!movingPiece) {
+                    return fen;
+                }
+
+                /*
+                 * Handle castling before moving the king.
+                 */
+
+                applyCastlingIfRequired(
+                    board,
+                    from,
+                    to,
+                    movingPiece
+                );
+
+                /*
+                 * Handle en passant before replacing the
+                 * destination square.
+                 */
+
+                applyEnPassantIfRequired(
+                    board,
+                    from,
+                    to,
+                    movingPiece
+                );
+
+                board[from.rank][from.file] = null;
+                board[to.rank][to.file] = movingPiece;
+
+                applyPromotionIfRequired(
+                    board,
+                    to,
+                    movingPiece,
+                    notation
+                );
+
+                fenParts[0] =
+                    boardToFen(board);
+
+                fenParts[1] =
+                    fenParts[1] === "w"
+                        ? "b"
+                        : "w";
+
+                fenParts[2] = "-";
+                fenParts[3] = "-";
+
+                const previousHalfMove =
+                    Number.parseInt(fenParts[4] ?? "0");
+
+                fenParts[4] =
+                    movingPiece.toLowerCase() === "p"
+                        ? "0"
+                        : String(previousHalfMove + 1);
+
+                if (fenParts[1] === "w") {
+
+                    const previousFullMove =
+                        Number.parseInt(fenParts[5] ?? "1");
+
+                    fenParts[5] =
+                        String(previousFullMove + 1);
+
+                }
+
+                return fenParts.join(" ");
+
+            }
+
+            function applyCastlingIfRequired(
+                board,
+                from,
+                to,
+                movingPiece
+            ) {
+
+                if (movingPiece.toLowerCase() !== "k") {
+                    return;
+                }
+
+                const fileDifference =
+                    to.file - from.file;
+
+                if (Math.abs(fileDifference) !== 2) {
+                    return;
+                }
+
+                const rookFromFile =
+                    fileDifference > 0
+                        ? 7
+                        : 0;
+
+                const rookToFile =
+                    fileDifference > 0
+                        ? 5
+                        : 3;
+
+                const rook =
+                    board[from.rank][rookFromFile];
+
+                board[from.rank][rookFromFile] = null;
+                board[from.rank][rookToFile] = rook;
+
+            }
+
+            function applyEnPassantIfRequired(
+                board,
+                from,
+                to,
+                movingPiece
+            ) {
+
+                if (movingPiece.toLowerCase() !== "p") {
+                    return;
+                }
+
+                if (from.file === to.file) {
+                    return;
+                }
+
+                if (board[to.rank][to.file] != null) {
+                    return;
+                }
+
+                board[from.rank][to.file] = null;
+
+            }
+
+            function applyPromotionIfRequired(
+                board,
+                to,
+                movingPiece,
+                notation
+            ) {
+
+                if (
+                    !movingPiece ||
+                    movingPiece.toLowerCase() !== "p"
+                ) {
+                    return;
+                }
+
+                if (
+                    to.rank !== 0 &&
+                    to.rank !== 7
+                ) {
+                    return;
+                }
+
+                const promotionMatch =
+                    notation?.match(/=([QRBN])/i);
+
+                if (!promotionMatch) {
+                    return;
+                }
+
+                const promotionPiece =
+                    promotionMatch[1];
+
+                board[to.rank][to.file] =
+                    movingPiece === "P"
+                        ? promotionPiece.toUpperCase()
+                        : promotionPiece.toLowerCase();
+
+            }
+
+            function fenToBoard(piecePlacement) {
+
+                const board = [];
+
+                const ranks =
+                    piecePlacement.split("/");
+
+                ranks.forEach(rankText => {
+
+                    const rank = [];
+
+                    for (const character of rankText) {
+
+                        if (/\d/.test(character)) {
+
+                            const emptyCount =
+                                Number.parseInt(character);
+
+                            for (
+                                let index = 0;
+                                index < emptyCount;
+                                index++
+                            ) {
+                                rank.push(null);
+                            }
+
+                        }
+                        else {
+
+                            rank.push(character);
+
+                        }
+
+                    }
+
+                    board.push(rank);
+
+                });
+
+                return board;
+
+            }
+
+            function boardToFen(board) {
+
+                return board
+                    .map(rank => {
+
+                        let rankText = "";
+                        let emptyCount = 0;
+
+                        rank.forEach(piece => {
+
+                            if (piece == null) {
+
+                                emptyCount++;
+
+                                return;
+                            }
+
+                            if (emptyCount > 0) {
+
+                                rankText += emptyCount;
+                                emptyCount = 0;
+
+                            }
+
+                            rankText += piece;
+
+                        });
+
+                        if (emptyCount > 0) {
+                            rankText += emptyCount;
+                        }
+
+                        return rankText;
+
+                    })
+                    .join("/");
+
+            }
+
+            function squareToIndexes(square) {
+
+                if (
+                    !square ||
+                    !/^[a-h][1-8]$/i.test(square)
+                ) {
+                    return null;
+                }
+
+                const normalizedSquare =
+                    square.toLowerCase();
+
+                return {
+                    file:
+                        normalizedSquare.charCodeAt(0) -
+                        "a".charCodeAt(0),
+
+                    rank:
+                        8 -
+                        Number.parseInt(normalizedSquare[1])
+                };
+
+            }
+
+        </script>
+    }
+    else
+    {
+        <script>
+            window.chessCraftPrintReady = true;
+        </script>
+    }
+
+</body>
+</html>

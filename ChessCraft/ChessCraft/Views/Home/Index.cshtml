@@ -1,30 +1,61 @@
-﻿@model ChessCraft.Models.ViewModels.HomeViewModel
+﻿@using System.Text.Json
+@model ChessCraft.Models.ViewModels.HomeViewModel
 
 @{
     ViewData["Title"] = "ChessCraft";
+
+    var orderedSolutions = Model.Solutions
+        .OrderBy(x => x.MoveOrder)
+        .ToList();
+
+    var solutionData = orderedSolutions
+        .Select(x => new
+        {
+            x.MoveNumber,
+            x.MoveOrder,
+            x.Side,
+            x.Move,
+            x.FromSquare,
+            x.ToSquare,
+            x.Comment
+        })
+        .ToList();
 }
 
 <link rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/cm-chessboard@8/assets/chessboard.css" />
 
+<link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/cm-chessboard@8/assets/extensions/arrows/arrows.css" />
+
 <div class="container mt-4">
 
     <div class="text-center mb-4">
-        <h1 class="display-4">ChessCraft</h1>
-        <p class="lead text-muted">Chess Problem Generator</p>
+
+        <h1 class="display-4">
+            ChessCraft
+        </h1>
+
+        <p class="lead text-muted">
+            Chess Problem Generator
+        </p>
+
     </div>
 
     <div class="row justify-content-center">
+
         <div class="col-lg-10">
 
             <div class="card shadow-sm mb-4">
+
                 <div class="card-body">
 
                     <form method="get"
                           asp-controller="Home"
                           asp-action="Index">
 
-                        <label for="problemId" class="form-label fw-bold">
+                        <label for="problemId"
+                               class="form-label fw-bold">
                             Select a Chess Problem
                         </label>
 
@@ -33,7 +64,9 @@
                                 class="form-select"
                                 onchange="this.form.submit()">
 
-                            <option value="">-- Choose a problem --</option>
+                            <option value="">
+                                -- Choose a problem --
+                            </option>
 
                             @foreach (var problem in Model.Problems)
                             {
@@ -56,6 +89,7 @@
                     </form>
 
                 </div>
+
             </div>
 
             @if (Model.SelectedProblem != null)
@@ -63,9 +97,11 @@
                 <div class="card shadow-sm">
 
                     <div class="card-header bg-dark text-white">
+
                         <h4 class="mb-0">
                             @Model.SelectedProblem.Title
                         </h4>
+
                     </div>
 
                     <div class="card-body">
@@ -74,69 +110,26 @@
 
                             <div class="col-md-7">
 
-                                <div id="chessboard"></div>
-
-                                @if (Model.Solutions.Any())
+                                @if (!string.IsNullOrWhiteSpace(Model.Fen))
                                 {
-                                    <div class="text-center mt-4">
+                                    <div id="chessboard"></div>
 
-                                        <button type="button"
-                                                id="btnShowSolution"
-                                                class="btn btn-primary">
-                                            Show Solution
-                                        </button>
+                                    <div class="text-center mt-3">
+
+                                        <strong>
+                                            @(Model.ProblemLayout?.SideToMove.Equals(
+                                                                                "B",
+                                                                                StringComparison.OrdinalIgnoreCase) == true
+                                                                                ? "Black to move"
+                                                                                : "White to move")
+                                </strong>
 
                                     </div>
-
-                                    <div id="solutionSection"
-                                         class="mt-4"
-                                         style="display:none;">
-
-                                        <div class="card border-success">
-
-                                            <div class="card-header bg-success text-white">
-                                                <strong>Solution</strong>
-                                            </div>
-
-                                            <div class="card-body">
-
-                                                @foreach (var move in Model.Solutions)
-                                                {
-                                                    <div class="mb-3">
-
-                                                        <div>
-                                                            @if (move.Side == "W")
-                                                            {
-                                                                <strong>@move.MoveNumber.</strong>
-                                                            }
-                                                            else
-                                                            {
-                                                                <strong>@move.MoveNumber...</strong>
-                                                            }
-
-                                                            <span class="ms-2 fs-5 fw-bold">
-                                                                @move.Move
-                                                            </span>
-                                                        </div>
-
-                                                        <div class="small text-muted mt-1">
-                                                            @move.FromSquare → @move.ToSquare
-                                                        </div>
-
-                                                        @if (!string.IsNullOrWhiteSpace(move.Comment))
-                                                        {
-                                                            <div class="mt-1">
-                                                                @move.Comment
-                                                            </div>
                                                         }
-
-                                                    </div>
-                                                }
-
-                                            </div>
-
-                                        </div>
-
+                                else
+                                {
+                                    <div class="alert alert-warning">
+                                        There is no board layout for this problem.
                                     </div>
                                 }
 
@@ -145,17 +138,23 @@
                             <div class="col-md-5">
 
                                 <div class="mb-3">
+
                                     <strong>Level</strong>
+
                                     <div>
                                         @Model.SelectedProblem.Level
                                     </div>
+
                                 </div>
 
                                 <div class="mb-3">
+
                                     <strong>Problem Type</strong>
+
                                     <div>
                                         @Model.SelectedProblem.ProblemType
                                     </div>
+
                                 </div>
 
                                 @if (!string.IsNullOrWhiteSpace(Model.SelectedProblem.Description))
@@ -207,6 +206,123 @@
 
                         </div>
 
+                        @if (orderedSolutions.Any())
+                        {
+                            <div class="text-center mt-4">
+
+                                <button type="button"
+                                        id="btnShowSolution"
+                                        class="btn btn-primary me-2">
+                                    Show Solution
+                                </button>
+
+                                <a asp-controller="Home"
+                                   asp-action="PrintProblem"
+                                   asp-route-problemId="@Model.SelectedProblem.Id"
+                                   class="btn btn-success">
+                                    Print Problem &amp; Solution
+                                </a>
+
+                            </div>
+
+                            <section id="solutionSection"
+                                     class="mt-4"
+                                     style="display:none;">
+
+                                <hr />
+
+                                <div class="text-center mb-4">
+
+                                    <h2>
+                                        Solution
+                                    </h2>
+
+                                    <h4>
+                                        @Model.SelectedProblem.Title
+                                    </h4>
+
+                                    <p class="text-muted">
+                                        Follow the arrows through each move.
+                                    </p>
+
+                                </div>
+
+                                <div class="row g-4">
+
+                                    @for (var index = 0; index < orderedSolutions.Count; index++)
+                                    {
+                                        var move = orderedSolutions[index];
+
+                                        <div class="col-lg-6 solution-step">
+
+                                            <div class="card h-100 shadow-sm">
+
+                                                <div class="card-header">
+
+                                                    @if (move.Side.Equals(
+                                                                                            "W",
+                                                                                            StringComparison.OrdinalIgnoreCase))
+                                                    {
+                                                        <strong>
+                                                            @move.MoveNumber. @move.Move
+                                                        </strong>
+                                                    }
+                                                    else
+                                                    {
+                                                        <strong>
+                                                            @move.MoveNumber... @move.Move
+                                                        </strong>
+                                                    }
+
+                                                </div>
+
+                                                <div class="card-body">
+
+                                                    <div id="solutionBoard-@index"
+                                                         class="solution-board">
+                                                    </div>
+
+                                                    <div class="text-center mt-3">
+
+                                                        <div class="move-arrow-text fw-bold">
+
+                                                            @move.FromSquare.ToLowerInvariant()
+                                                            →
+                                                            @move.ToSquare.ToLowerInvariant()
+
+                                                        </div>
+
+                                                        @if (!string.IsNullOrWhiteSpace(move.Comment))
+                                                        {
+                                                            <p class="text-muted mt-2 mb-0 solution-comment">
+                                                                @move.Comment
+                                                            </p>
+                                                        }
+
+                                                    </div>
+
+                                                </div>
+
+                                                <div class="card-footer text-muted">
+                                                    Step @(index + 1) of @orderedSolutions.Count
+                                                </div>
+
+                                            </div>
+
+                                        </div>
+                                    }
+
+                                </div>
+
+                            </section>
+                        }
+                        else if (Model.ProblemLayout != null)
+                        {
+                            <div class="alert alert-info mt-4 mb-0">
+                                No solution moves have been added for this problem yet.
+                            </div>
+                        }
+
                     </div>
 
                     <div class="card-footer text-muted">
@@ -218,54 +334,29 @@
             else
             {
                 <div class="text-center text-muted mt-5">
-                    <h4>Select a chess problem to begin</h4>
+
+                    <h4>
+                        Select a chess problem to begin
+                    </h4>
+
                 </div>
             }
 
         </div>
+
     </div>
 
 </div>
 
-@if (Model.SelectedProblem != null && !string.IsNullOrWhiteSpace(Model.Fen))
+@if (Model.SelectedProblem != null &&
+     !string.IsNullOrWhiteSpace(Model.Fen))
 {
-    <script type="module">
-
-        import { Chessboard } from "https://cdn.jsdelivr.net/npm/cm-chessboard@8/src/Chessboard.js";
-
-        const board = new Chessboard(
-            document.getElementById("chessboard"),
-            {
-                position: "@Model.Fen",
-                assetsUrl: "https://cdn.jsdelivr.net/npm/cm-chessboard@8/assets/"
-            }
-        );
-
-    </script>
-}
-
-@if (Model.Solutions.Any())
-{
-    <script>
-
-        document.getElementById("btnShowSolution")?.addEventListener("click", function () {
-
-            const solutionSection = document.getElementById("solutionSection");
-
-            if (solutionSection.style.display === "none") {
-
-                solutionSection.style.display = "block";
-                this.textContent = "Hide Solution";
-
-            }
-            else {
-
-                solutionSection.style.display = "none";
-                this.textContent = "Show Solution";
-
-            }
-
-        });
-
-    </script>
+    <script id="chesscraft-data"
+            type="application/json">
+        @Html.Raw(JsonSerializer.Serialize(new
+        {
+                fen = Model.Fen,
+                solutions = solutionData
+        }))
+</script>
 }
