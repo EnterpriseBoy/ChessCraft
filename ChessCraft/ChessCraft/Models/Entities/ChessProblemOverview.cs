@@ -20,5 +20,16 @@ namespace ChessCraft.Models.Entities
         public string ProblemType { get; set; } = string.Empty;
 
         public DateTime CreatedAt { get; set; }
+
+        // Source information for imported puzzles
+        public string? Source { get; set; }
+
+        public string? SourceReference { get; set; }
+
+        public string? SourceUrl { get; set; }
+
+        public int? SourceRating { get; set; }
+
+        public string? SourceThemes { get; set; }
     }
 }

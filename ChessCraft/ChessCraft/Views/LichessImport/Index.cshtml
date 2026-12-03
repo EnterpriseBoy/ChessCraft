@@ -1,0 +1,340 @@
+﻿@model ChessCraft.Models.ViewModels.LichessPuzzleImportViewModel?
+
+@{
+    ViewData["Title"] = "Lichess Puzzle Import";
+}
+
+<div class="container mt-4">
+
+    <div class="mb-4">
+        <h2 class="mb-1">Lichess Puzzle Import</h2>
+        <p class="text-muted mb-0">
+            Find, review and import a puzzle from the local Lichess puzzle database.
+        </p>
+    </div>
+
+    <form asp-controller="LichessImport"
+          asp-action="Index"
+          method="post"
+          class="mb-4">
+
+        <div class="row">
+            <div class="col-lg-6 col-md-8">
+
+                <label for="puzzleId" class="form-label fw-semibold">
+                    Puzzle ID
+                </label>
+
+                <div class="input-group">
+
+                    <input type="text"
+                           id="puzzleId"
+                           name="puzzleId"
+                           class="form-control"
+                           value="@Model?.PuzzleId"
+                           placeholder="e.g. 0000H" />
+
+                    <button type="submit"
+                            class="btn btn-primary px-4">
+                        Find Puzzle
+                    </button>
+
+                </div>
+
+            </div>
+        </div>
+
+    </form>
+
+    @if (ViewBag.Error != null)
+    {
+        <div class="alert alert-warning">
+            @ViewBag.Error
+        </div>
+    }
+
+    @if (ViewBag.Success != null)
+    {
+        <div class="alert alert-success">
+            @ViewBag.Success
+        </div>
+    }
+
+    @if (Model != null)
+    {
+        <div class="d-flex justify-content-between align-items-center mb-3">
+
+            <div>
+                <h4 class="mb-0">
+                    Puzzle @Model.PuzzleId
+                </h4>
+
+                <span class="text-muted">
+                    Rating @Model.Rating
+                </span>
+            </div>
+
+            <span class="badge bg-secondary fs-6">
+                @(Model.SideToMove == "W" ? "White to move" : "Black to move")
+            </span>
+
+        </div>
+
+        <div class="row g-4">
+
+            <!-- Lichess puzzle details -->
+            <div class="col-lg-6">
+
+                <div class="card h-100 shadow-sm">
+
+                    <div class="card-header bg-light">
+                        <strong>Lichess Puzzle Details</strong>
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="row mb-2">
+                            <div class="col-5 fw-semibold">Puzzle ID</div>
+                            <div class="col-7">@Model.PuzzleId</div>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col-5 fw-semibold">Rating</div>
+                            <div class="col-7">@Model.Rating</div>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col-5 fw-semibold">Popularity</div>
+                            <div class="col-7">@Model.Popularity</div>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col-5 fw-semibold">Number of Plays</div>
+                            <div class="col-7">@Model.NbPlays</div>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col-5 fw-semibold">Themes</div>
+                            <div class="col-7">@Model.Themes</div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-5 fw-semibold">Opening</div>
+
+                            <div class="col-7">
+                                @(string.IsNullOrWhiteSpace(Model.OpeningTags)
+                                                            ? "-"
+                                                            : Model.OpeningTags.Replace("_", " "))
+                        </div>
+                    </div>
+
+                        <hr />
+
+                        <label class="fw-semibold mb-2">
+                            Original FEN
+                        </label>
+
+                        <div class="bg-light border rounded p-3">
+                            <code style="word-break: break-word;">
+                                @Model.Fen
+                            </code>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- ChessCraft conversion -->
+            <div class="col-lg-6">
+
+                <div class="card h-100 shadow-sm">
+
+                    <div class="card-header bg-light">
+                        <strong>ChessCraft Conversion</strong>
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="row mb-2">
+                            <div class="col-5 fw-semibold">Title</div>
+                            <div class="col-7">@Model.Title</div>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col-5 fw-semibold">Description</div>
+                            <div class="col-7">@Model.Description</div>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col-5 fw-semibold">Level</div>
+                            <div class="col-7">@Model.Level</div>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col-5 fw-semibold">Problem Type</div>
+                            <div class="col-7">@Model.ProblemType</div>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col-5 fw-semibold">Side to Move</div>
+
+                            <div class="col-7">
+                                <strong>
+                                    @(Model.SideToMove == "W" ? "White" : "Black")
+                                </strong>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-5 fw-semibold">Solution</div>
+
+                            <div class="col-7">
+                                <code>@Model.Moves</code>
+                            </div>
+                        </div>
+
+                        <hr />
+
+                        <label class="fw-semibold mb-2">
+                            Board Setup
+                        </label>
+
+                        <div class="bg-light border rounded p-3">
+                            <code style="word-break: break-word;">
+                                @Model.BoardSetup
+                            </code>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Source -->
+        <div class="card shadow-sm mt-4">
+
+            <div class="card-header bg-light">
+                <strong>Source & Attribution</strong>
+            </div>
+
+            <div class="card-body">
+
+                <div class="row g-3">
+
+                    <div class="col-lg-2 col-md-4">
+
+                        <div class="text-muted small">
+                            Source
+                        </div>
+
+                        <div class="fw-semibold">
+                            @Model.Source
+                        </div>
+
+                    </div>
+
+                    <div class="col-lg-2 col-md-4">
+
+                        <div class="text-muted small">
+                            Puzzle Reference
+                        </div>
+
+                        <div class="fw-semibold">
+                            @Model.SourceReference
+                        </div>
+
+                    </div>
+
+                    <div class="col-lg-2 col-md-4">
+
+                        <div class="text-muted small">
+                            Source Rating
+                        </div>
+
+                        <div class="fw-semibold">
+                            @(Model.SourceRating?.ToString() ?? "-")
+                        </div>
+
+                    </div>
+
+                    <div class="col-lg-3 col-md-6">
+
+                        <div class="text-muted small">
+                            Themes
+                        </div>
+
+                        <div>
+                            @Model.SourceThemes
+                        </div>
+
+                    </div>
+
+                    <div class="col-lg-3 col-md-6">
+
+                        <div class="text-muted small">
+                            Original Source
+                        </div>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.SourceUrl))
+                        {
+                            <a href="@Model.SourceUrl"
+                               target="_blank"
+                               rel="noopener noreferrer">
+                                View original game on Lichess
+                            </a>
+                        }
+                        else
+                        {
+                            <span>-</span>
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Import -->
+        <div class="mt-4 mb-5">
+
+            @if (Model.AlreadyImported)
+            {
+                <div class="alert alert-info">
+                    This Lichess puzzle has already been imported into ChessCraft.
+                </div>
+            }
+            else
+            {
+                <div class="d-flex justify-content-end">
+
+                    <form asp-controller="LichessImport"
+                          asp-action="Import"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               name="puzzleId"
+                               value="@Model.PuzzleId" />
+
+                        <button type="submit"
+                                class="btn btn-success px-4">
+                            Import Puzzle
+                        </button>
+
+                    </form>
+
+                </div>
+            }
+
+        </div>
+    }
+
+</div>
