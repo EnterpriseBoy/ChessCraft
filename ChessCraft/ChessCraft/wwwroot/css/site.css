@@ -82,13 +82,8 @@ body {
     word-break: normal;
 }
 
-.chesscraft-navbar .nav-link {
-    color: rgba(255, 255, 255, 0.9);
-}
 
-    .chesscraft-navbar .nav-link:hover {
-        color: #e0aa2b;
-    }
+
 
 .chesscraft-header {
     width: 100%;
@@ -124,24 +119,81 @@ body {
 
 .chesscraft-logo {
     display: block;
-    width: 190px;
-    height: 190px;
-    object-fit: contain;
+    width: 390px;
+
+
     margin: 0 auto;
 }
 
     
-@media (min-width: 992px) {
-    .chesscraft-navbar .navbar-collapse {
-        flex-wrap: nowrap;
+
+
+.chesscraft-header {
+    background-color: #ffffff;
+    border-bottom: 8px solid #004b2b;
+    position: relative;
+}
+
+    .chesscraft-header::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 8px;
+        height: 2px;
+        background-color: #c79000;
     }
 
-    .chesscraft-navbar .navbar-nav {
-        flex-wrap: nowrap;
-        white-space: nowrap;
+.chesscraft-header-logo {
+    display: block;
+    width: 100%;
+    max-width: 650px;
+    height: auto;
+    margin: 0 auto;
+}
+
+.chess-navbar {
+    background-color: #063b26;
+    border-top: 2px solid #c89211;
+    border-bottom: 2px solid #c89211;
+    padding: 0;
+}
+
+    .chess-navbar .navbar-nav {
+        gap: 35px;
     }
 
-    .chesscraft-navbar .nav-link {
-        white-space: nowrap;
+    .chess-navbar .nav-link {
+        color: #ffffff;
+        font-size: 1.1rem;
+        font-weight: 600;
+        letter-spacing: 0.75px;
+        padding: 16px 30px;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+        .chess-navbar .nav-link:hover,
+        .chess-navbar .nav-link:focus {
+            background-color: #c89211;
+            color: #ffffff;
+        }
+
+    .chess-navbar .navbar-toggler {
+        border-color: #c89211;
+        margin: 8px 0;
+    }
+
+    .chess-navbar .navbar-toggler-icon {
+        filter: invert(1);
+    }
+
+@media (max-width: 767.98px) {
+
+    .chess-navbar .navbar-nav {
+        gap: 0;
+    }
+
+    .chess-navbar .nav-link {
+        padding: 12px 16px;
     }
 }

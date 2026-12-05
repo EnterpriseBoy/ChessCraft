@@ -12,17 +12,9 @@
     <title>@ViewData["Title"] - ChessCraft</title>
 
     <script type="importmap"></script>
-
-    <link rel="stylesheet"
-          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-
-    <link rel="stylesheet"
-          href="~/css/site.css"
-          asp-append-version="true" />
-
-    <link rel="stylesheet"
-          href="~/ChessCraft.styles.css"
-          asp-append-version="true" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/ChessCraft.styles.css" asp-append-version="true" />
 
 </head>
 
@@ -31,89 +23,53 @@
     <header>
 
         <div class="chesscraft-logo-header">
-            <a asp-area=""
-               asp-controller="Home"
-               asp-action="Index">
+            <a asp-area="" asp-controller="Home" asp-action="Index">
 
-                <img src="~/images/chesscraft-logo.png"
-                     alt="ChessCraft"
-                     class="chesscraft-logo" />
+                <img src="~/images/chesscraft-header.png" alt="ChessCraft" class="chesscraft-logo" />
 
             </a>
         </div>
 
-        <nav class="navbar navbar-expand-lg navbar-dark chesscraft-navbar shadow-sm">
-
+        <nav class="navbar navbar-expand-md chess-navbar">
             <div class="container">
-
-                <a class="navbar-brand fw-semibold text-nowrap me-4"
-                   asp-area=""
-                   asp-controller="Home"
-                   asp-action="Index">ChessCraft</a>
 
                 <button class="navbar-toggler"
                         type="button"
                         data-bs-toggle="collapse"
-                        data-bs-target="#chessCraftNavbar"
-                        aria-controls="chessCraftNavbar"
+                        data-bs-target="#chessNavbar"
+                        aria-controls="chessNavbar"
                         aria-expanded="false"
                         aria-label="Toggle navigation">
-
                     <span class="navbar-toggler-icon"></span>
-
                 </button>
 
                 <div class="collapse navbar-collapse"
-                     id="chessCraftNavbar">
+                     id="chessNavbar">
 
-                    <ul class="navbar-nav flex-nowrap align-items-center me-auto">
+                    <ul class="navbar-nav mx-auto">
 
                         <li class="nav-item">
-                            <a class="nav-link text-nowrap px-3"
-                               asp-area=""
+                            <a class="nav-link"
                                asp-controller="Home"
-                               asp-action="Index">Home</a>
+                               asp-action="Index">
+                                Home
+                            </a>
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link text-nowrap px-3"
-                               asp-area=""
-                               asp-controller="ChessProblem"
-                               asp-action="Index">Chess Puzzles</a>
+                            <a class="nav-link"
+                               asp-controller="LichessImport"
+                               asp-action="Index">
+                                Import
+                            </a>
                         </li>
-
-                        <li class="nav-item dropdown">
-
-                            <a class="nav-link dropdown-toggle text-nowrap px-3"
-                               href="#"
-                               id="administrationDropdown"
-                               role="button"
-                               data-bs-toggle="dropdown"
-                               aria-expanded="false">Administration</a>
-
-                            <ul class="dropdown-menu"
-                                aria-labelledby="administrationDropdown">
-
-                                <li>
-                                    <a class="dropdown-item text-nowrap"
-                                       asp-area=""
-                                       asp-controller="LichessImport"
-                                       asp-action="Index">Lichess Puzzle Import</a>
-                                </li>
-
-                            </ul>
-
-                        </li>
-
-                    </ul>
-
-                    <ul class="navbar-nav flex-nowrap align-items-center">
 
                         <li class="nav-item">
-                            <a class="nav-link text-nowrap px-3"
-                               asp-area=""
+                            <a class="nav-link"
                                asp-controller="Home"
-                               asp-action="Privacy">Privacy</a>
+                               asp-action="About">
+                                About
+                            </a>
                         </li>
 
                     </ul>
@@ -121,7 +77,6 @@
                 </div>
 
             </div>
-
         </nav>
 
     </header>
