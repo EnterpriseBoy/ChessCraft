@@ -1,0 +1,296 @@
+﻿* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    color: #111111;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+    width: 100%;
+}
+
+
+/* =====================================================
+   General page
+   ===================================================== */
+
+.print-page {
+    width: 190mm;
+    min-height: 277mm;
+    margin: 0 auto;
+    padding: 0;
+    background: #ffffff;
+}
+
+
+/* =====================================================
+   Problem page
+   ===================================================== */
+
+.problem-page {
+    display: flex;
+    flex-direction: column;
+}
+
+.page-heading {
+    margin: 0 0 5mm;
+    text-align: center;
+}
+
+.print-logo {
+    display: block;
+    width: 40mm;
+    max-width: 40mm;
+    height: auto;
+    margin: 0 auto 3mm;
+    object-fit: contain;
+    background-color: #ffffff;
+}
+
+.brand-divider {
+    width: 65mm;
+    height: 0.5mm;
+    margin: 0 auto 4mm;
+    border: 0;
+    background: #c89211;
+}
+
+.problem-title {
+    margin: 0 0 3mm;
+    font-size: 24pt;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+}
+
+.problem-description {
+    max-width: 165mm;
+    margin: 0 auto;
+    font-size: 14pt;
+    line-height: 1.4;
+    text-align: center;
+}
+
+.problem-board-area {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+#chessboard {
+    width: 145mm;
+    max-width: 145mm;
+    margin: 5mm auto 0;
+}
+
+.side-to-move {
+    margin-top: 5mm;
+    text-align: center;
+    font-size: 14pt;
+    font-weight: 700;
+}
+
+.problem-reference {
+    margin-top: auto;
+    padding-top: 5mm;
+    text-align: center;
+    color: #555555;
+    font-size: 9pt;
+}
+
+
+/* =====================================================
+   Solution page
+   ===================================================== */
+
+.solution-page {
+    padding-top: 0;
+}
+
+.solution-heading {
+    margin: 0 0 3mm;
+    text-align: center;
+}
+
+.solution-logo {
+    display: block;
+    width: 20mm;
+    max-width: 20mm;
+    height: auto;
+    margin: 0 auto 1.5mm;
+    object-fit: contain;
+    background-color: #ffffff;
+}
+
+.solution-heading h2 {
+    margin: 0 0 1mm;
+    font-size: 16pt;
+    line-height: 1.1;
+}
+
+.solution-heading h3 {
+    margin: 0 0 1mm;
+    font-size: 11pt;
+    font-weight: 600;
+    line-height: 1.15;
+}
+
+.solution-instructions {
+    margin: 0;
+    color: #555555;
+    font-size: 8pt;
+    line-height: 1.2;
+}
+
+
+/* =====================================================
+   Solution grid
+   ===================================================== */
+
+.solution-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3mm 5mm;
+    width: 100%;
+    align-items: stretch;
+}
+
+.solution-step {
+    display: flex;
+    min-width: 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+    .solution-step:last-child:nth-child(odd) {
+        grid-column: 1 / 3;
+        width: calc(50% - 2.5mm);
+        justify-self: center;
+    }
+
+.solution-card {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    flex-direction: column;
+    overflow: hidden;
+    border: 0.3mm solid #999999;
+    border-radius: 2mm;
+    background: #ffffff;
+}
+
+.solution-card-header {
+    padding: 1.75mm 2.5mm;
+    border-bottom: 0.3mm solid #bbbbbb;
+    background: #f2f2f2;
+    font-size: 10pt;
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.solution-card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 2mm;
+}
+
+.solution-board {
+    width: 70mm;
+    max-width: 100%;
+    margin: 0 auto;
+}
+
+.move-details {
+    margin-top: 1.5mm;
+    text-align: center;
+}
+
+.move-arrow-text {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 9pt;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.solution-comment {
+    margin: 1mm 0 0;
+    color: #555555;
+    font-size: 8pt;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+}
+
+.solution-card-footer {
+    margin-top: auto;
+    padding: 1.25mm 2.5mm;
+    border-top: 0.3mm solid #cccccc;
+    background: #fafafa;
+    color: #555555;
+    font-size: 7.5pt;
+}
+
+
+/* =====================================================
+   Messages
+   ===================================================== */
+
+.message {
+    margin: 20mm auto;
+    padding: 6mm;
+    border: 0.3mm solid #cccccc;
+    text-align: center;
+    font-size: 12pt;
+}
+
+
+/* =====================================================
+   A4 printing
+   ===================================================== */
+
+@page {
+    size: A4 portrait;
+    margin: 10mm;
+}
+
+@media print {
+
+    html,
+    body {
+        width: 210mm;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    .print-page {
+        width: 190mm !important;
+        margin: 0 !important;
+    }
+
+    .problem-page {
+        min-height: 277mm !important;
+        break-after: page !important;
+        page-break-after: always !important;
+    }
+
+    .solution-page {
+        min-height: 277mm !important;
+    }
+
+    .solution-step,
+    .solution-card {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+    }
+}
