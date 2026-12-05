@@ -26,6 +26,53 @@ if (chessCraftDataElement) {
 
 }
 
+const lichessPreviewDataElement = document.getElementById("lichess-preview-data");
+const puzzlePreviewModal = document.getElementById("puzzlePreviewModal");
+
+let lichessPreviewBoard = null;
+
+if (lichessPreviewDataElement &&
+    puzzlePreviewModal) {
+
+    const previewData =
+        JSON.parse(lichessPreviewDataElement.textContent);
+
+    puzzlePreviewModal.addEventListener(
+        "shown.bs.modal",
+        function () {
+
+            const previewBoardElement =
+                document.getElementById("previewBoard");
+
+            if (!previewBoardElement ||
+                !previewData.fen) {
+                return;
+            }
+
+            if (lichessPreviewBoard) {
+
+                lichessPreviewBoard.destroy();
+
+                lichessPreviewBoard = null;
+
+            }
+
+            lichessPreviewBoard =
+                new Chessboard(
+                    previewBoardElement,
+                    {
+                        position: previewData.fen,
+
+                        assetsUrl:
+                            "https://cdn.jsdelivr.net/npm/cm-chessboard@8/assets/"
+                    }
+                );
+
+        });
+
+}
+
+
 function initialiseChessCraft(
     initialFen,
     solutionMoves

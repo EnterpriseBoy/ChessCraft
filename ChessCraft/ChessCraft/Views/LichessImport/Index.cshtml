@@ -1,27 +1,40 @@
-﻿@model ChessCraft.Models.ViewModels.LichessPuzzleImportViewModel?
+﻿@using System.Text.Json
+@model ChessCraft.Models.ViewModels.LichessPuzzleImportViewModel
 
 @{
     ViewData["Title"] = "Lichess Puzzle Import";
 }
 
+<link rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/cm-chessboard@8/assets/chessboard.css" />
+
 <div class="container mt-4">
 
     <div class="mb-4">
+
         <h2 class="mb-1">Lichess Puzzle Import</h2>
+
         <p class="text-muted mb-0">
             Find, review and import a puzzle from the local Lichess puzzle database.
         </p>
+
     </div>
+
+    <!-- Find Puzzle -->
 
     <form asp-controller="LichessImport"
           asp-action="Index"
           method="post"
           class="mb-4">
 
+        @Html.AntiForgeryToken()
+
         <div class="row">
+
             <div class="col-lg-6 col-md-8">
 
-                <label for="puzzleId" class="form-label fw-semibold">
+                <label for="puzzleId"
+                       class="form-label fw-semibold">
                     Puzzle ID
                 </label>
 
@@ -42,6 +55,7 @@
                 </div>
 
             </div>
+
         </div>
 
     </form>
@@ -62,9 +76,12 @@
 
     @if (Model != null)
     {
+        <!-- Puzzle heading -->
+
         <div class="d-flex justify-content-between align-items-center mb-3">
 
             <div>
+
                 <h4 class="mb-0">
                     Puzzle @Model.PuzzleId
                 </h4>
@@ -72,17 +89,21 @@
                 <span class="text-muted">
                     Rating @Model.Rating
                 </span>
+
             </div>
 
             <span class="badge bg-secondary fs-6">
-                @(Model.SideToMove == "W" ? "White to move" : "Black to move")
-            </span>
+                @(Model.SideToMove == "W"
+                            ? "White to move"
+                            : "Black to move")
+                                          </span>
 
         </div>
 
         <div class="row g-4">
 
-            <!-- Lichess puzzle details -->
+            <!-- Lichess Details -->
+
             <div class="col-lg-6">
 
                 <div class="card h-100 shadow-sm">
@@ -119,14 +140,20 @@
                         </div>
 
                         <div class="row mb-3">
-                            <div class="col-5 fw-semibold">Opening</div>
+
+                            <div class="col-5 fw-semibold">
+                                Opening
+                            </div>
 
                             <div class="col-7">
+
                                 @(string.IsNullOrWhiteSpace(Model.OpeningTags)
                                                             ? "-"
                                                             : Model.OpeningTags.Replace("_", " "))
+
+                            </div>
+
                         </div>
-                    </div>
 
                         <hr />
 
@@ -135,9 +162,11 @@
                         </label>
 
                         <div class="bg-light border rounded p-3">
+
                             <code style="word-break: break-word;">
                                 @Model.Fen
                             </code>
+
                         </div>
 
                     </div>
@@ -146,7 +175,8 @@
 
             </div>
 
-            <!-- ChessCraft conversion -->
+            <!-- ChessCraft Conversion -->
+
             <div class="col-lg-6">
 
                 <div class="card h-100 shadow-sm">
@@ -178,21 +208,33 @@
                         </div>
 
                         <div class="row mb-2">
-                            <div class="col-5 fw-semibold">Side to Move</div>
+
+                            <div class="col-5 fw-semibold">
+                                Side to Move
+                            </div>
 
                             <div class="col-7">
+
                                 <strong>
-                                    @(Model.SideToMove == "W" ? "White" : "Black")
-                                </strong>
+                                    @(Model.SideToMove == "W"
+                                                                    ? "White"
+                                                                    : "Black")
+                            </strong>
+
                             </div>
+
                         </div>
 
                         <div class="row mb-3">
-                            <div class="col-5 fw-semibold">Solution</div>
+
+                            <div class="col-5 fw-semibold">
+                                Solution
+                            </div>
 
                             <div class="col-7">
                                 <code>@Model.Moves</code>
                             </div>
+
                         </div>
 
                         <hr />
@@ -202,9 +244,11 @@
                         </label>
 
                         <div class="bg-light border rounded p-3">
+
                             <code style="word-break: break-word;">
                                 @Model.BoardSetup
                             </code>
+
                         </div>
 
                     </div>
@@ -216,10 +260,11 @@
         </div>
 
         <!-- Source -->
+
         <div class="card shadow-sm mt-4">
 
             <div class="card-header bg-light">
-                <strong>Source & Attribution</strong>
+                <strong>Source &amp; Attribution</strong>
             </div>
 
             <div class="card-body">
@@ -302,18 +347,23 @@
         </div>
 
         <!-- Import -->
-        <div class="mt-4 mb-5">
 
-            @if (Model.AlreadyImported)
-            {
-                <div class="alert alert-info">
-                    This Lichess puzzle has already been imported into ChessCraft.
-                </div>
-            }
-            else
-            {
-                <div class="d-flex justify-content-end">
+        <div class="card shadow-sm mt-4">
 
+            <div class="card-header bg-light">
+                <strong>Import Puzzle</strong>
+            </div>
+
+            <div class="card-body">
+
+                @if (Model.AlreadyImported)
+                {
+                    <div class="alert alert-info mb-0">
+                        This Lichess puzzle has already been imported into ChessCraft.
+                    </div>
+                }
+                else
+                {
                     <form asp-controller="LichessImport"
                           asp-action="Import"
                           method="post">
@@ -324,17 +374,244 @@
                                name="puzzleId"
                                value="@Model.PuzzleId" />
 
-                        <button type="submit"
-                                class="btn btn-success px-4">
-                            Import Puzzle
-                        </button>
+                        <!-- Tags -->
+
+                        <div class="row">
+
+                            <div class="col-lg-6">
+
+                                <label asp-for="SelectedTags"
+                                       class="form-label fw-semibold">
+                                    Puzzle Tags
+                                </label>
+
+                                <select asp-for="SelectedTags"
+                                        class="form-select"
+                                        multiple
+                                        size="10">
+
+                                    <optgroup label="Difficulty">
+
+                                        <option value="Beginner">
+                                            Beginner
+                                        </option>
+
+                                        <option value="Intermediate">
+                                            Intermediate
+                                        </option>
+
+                                        <option value="Advanced">
+                                            Advanced
+                                        </option>
+
+                                    </optgroup>
+
+                                    <optgroup label="Tactics">
+
+                                        <option value="Fork">
+                                            Fork
+                                        </option>
+
+                                        <option value="Pin">
+                                            Pin
+                                        </option>
+
+                                        <option value="Skewer">
+                                            Skewer
+                                        </option>
+
+                                        <option value="Double Attack">
+                                            Double Attack
+                                        </option>
+
+                                        <option value="Discovered Attack">
+                                            Discovered Attack
+                                        </option>
+
+                                        <option value="Sacrifice">
+                                            Sacrifice
+                                        </option>
+
+                                    </optgroup>
+
+                                    <optgroup label="Checkmate">
+
+                                        <option value="Mate in 1">
+                                            Mate in 1
+                                        </option>
+
+                                        <option value="Mate in 2">
+                                            Mate in 2
+                                        </option>
+
+                                        <option value="Mate in 3+">
+                                            Mate in 3+
+                                        </option>
+
+                                    </optgroup>
+
+                                    <optgroup label="Position">
+
+                                        <option value="Opening">
+                                            Opening
+                                        </option>
+
+                                        <option value="Middlegame">
+                                            Middlegame
+                                        </option>
+
+                                        <option value="Endgame">
+                                            Endgame
+                                        </option>
+
+                                    </optgroup>
+
+                                    <optgroup label="Training">
+
+                                        <option value="Junior">
+                                            Junior
+                                        </option>
+
+                                        <option value="Homework">
+                                            Homework
+                                        </option>
+
+                                        <option value="Club">
+                                            Club
+                                        </option>
+
+                                        <option value="Competition">
+                                            Competition
+                                        </option>
+
+                                    </optgroup>
+
+                                </select>
+
+                                <div class="form-text">
+                                    Hold Ctrl to select more than one tag.
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Buttons -->
+
+                        <div class="d-flex justify-content-end gap-2 mt-4">
+
+                            <button type="button"
+                                    class="btn btn-outline-primary"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#puzzlePreviewModal">
+                                Preview Puzzle
+                            </button>
+
+                            <button type="submit"
+                                    class="btn btn-success px-4">
+                                Import Puzzle
+                            </button>
+
+                        </div>
 
                     </form>
-
-                </div>
-            }
+                }
 
         </div>
+
+    </div>
+
+    <!-- Preview Modal -->
+
+    <div class="modal fade"
+         id="puzzlePreviewModal"
+         tabindex="-1"
+         aria-labelledby="puzzlePreviewModalLabel"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title"
+                        id="puzzlePreviewModalLabel">
+                        Puzzle Preview
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="text-center mb-3">
+
+                        <h4 class="mb-1">
+                            @Model.Title
+                        </h4>
+
+                        <div class="text-muted">
+
+                            @(Model.SideToMove == "W"
+                                                        ? "White to move"
+                                                        : "Black to move")
+
+                        </div>
+
+                        </div>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.Fen))
+                        {
+                            <div id="previewBoard"
+                                 class="mx-auto"
+                                 style="width:500px; max-width:100%;">
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-warning">
+                                There is no board position available to preview.
+                            </div>
+                        }
+
+                    </div>
+
+                    <div class="modal-footer">
+
+                        <button type="button"
+                                class="btn btn-secondary"
+                                data-bs-dismiss="modal">
+                            Close
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Preview data -->
+        @if (!string.IsNullOrWhiteSpace(Model.Fen))
+        {
+            <script id="lichess-preview-data"
+                    type="application/json">
+                @Html.Raw(JsonSerializer.Serialize(new
+                {
+                        fen = Model.Fen,
+                        sideToMove = Model.SideToMove
+                }))
+    </script>
+        }
+
+        <div class="mb-5"></div>
     }
 
 </div>

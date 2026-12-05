@@ -19,6 +19,8 @@ namespace ChessCraft.Models.Entities
 
         public string ProblemType { get; set; } = string.Empty;
 
+        public string? Tags { get; set; }
+
         public DateTime CreatedAt { get; set; }
 
         // Source information for imported puzzles

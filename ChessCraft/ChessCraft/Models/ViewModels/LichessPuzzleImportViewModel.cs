@@ -37,6 +37,8 @@
 
         public string ProblemType { get; set; } = string.Empty;
 
+        public List<string> SelectedTags { get; set; } = new();
+
         // Source information retained when imported
         public string? Source { get; set; }
 
