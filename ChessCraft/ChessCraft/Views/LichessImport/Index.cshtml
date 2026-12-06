@@ -5,8 +5,8 @@
     ViewData["Title"] = "Lichess Puzzle Import";
 }
 
-<link rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/cm-chessboard@8/assets/chessboard.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/cm-chessboard@8/assets/chessboard.css" />
+<link rel="stylesheet" href="https://cdn.datatables.net/2.3.5/css/dataTables.bootstrap5.min.css" />
 
 <div class="container mt-4">
 
@@ -22,43 +22,90 @@
 
     <!-- Find Puzzle -->
 
-    <form asp-controller="LichessImport"
-          asp-action="Index"
-          method="post"
-          class="mb-4">
+    <div class="card shadow-sm mb-4">
+        <div class="card-header bg-light">
+            <strong>Find Lichess Puzzles</strong>
+        </div>
 
-        @Html.AntiForgeryToken()
-
-        <div class="row">
-
-            <div class="col-lg-6 col-md-8">
-
-                <label for="puzzleId"
-                       class="form-label fw-semibold">
-                    Puzzle ID
-                </label>
-
-                <div class="input-group">
-
-                    <input type="text"
-                           id="puzzleId"
-                           name="puzzleId"
-                           class="form-control"
-                           value="@Model?.PuzzleId"
-                           placeholder="e.g. 0000H" />
-
-                    <button type="submit"
-                            class="btn btn-primary px-4">
-                        Find Puzzle
-                    </button>
-
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-2">
+                    <label for="minimumRating" class="form-label fw-semibold">Minimum rating</label>
+                    <input id="minimumRating" type="number" class="form-control" value="1000" min="0" />
                 </div>
+
+                <div class="col-md-2">
+                    <label for="maximumRating" class="form-label fw-semibold">Maximum rating</label>
+                    <input id="maximumRating" type="number" class="form-control" value="1400" min="0" />
+                </div>
+
+                <div class="col-md-3">
+                    <label for="theme" class="form-label fw-semibold">Theme</label>
+                    <select id="theme" class="form-select">
+                        <option value="">All themes</option>
+                        <option value="fork">Fork</option>
+                        <option value="pin">Pin</option>
+                        <option value="skewer">Skewer</option>
+                        <option value="sacrifice">Sacrifice</option>
+                        <option value="mate">Mate</option>
+                        <option value="mateIn1">Mate in 1</option>
+                        <option value="mateIn2">Mate in 2</option>
+                        <option value="mateIn3">Mate in 3</option>
+                        <option value="opening">Opening</option>
+                        <option value="middlegame">Middlegame</option>
+                        <option value="endgame">Endgame</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label for="openingTag" class="form-label fw-semibold">Opening contains</label>
+                    <input id="openingTag" type="text" class="form-control" placeholder="e.g. French_Defense" />
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end">
+                    <button id="searchPuzzles" type="button" class="btn btn-primary w-100">
+                        Search
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-header bg-light">
+            <strong>Lichess Puzzle Results</strong>
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table id="lichessPuzzleTable"
+                       class="table table-striped table-hover align-middle w-100">
+
+                    <thead>
+                        <tr>
+                            <th>Puzzle ID</th>
+                            <th>Rating</th>
+                            <th>Popularity</th>
+                            <th>Plays</th>
+                            <th>Themes</th>
+                            <th>Opening</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                    </tbody>
+
+                </table>
 
             </div>
 
         </div>
 
-    </form>
+    </div>
 
     @if (ViewBag.Error != null)
     {
@@ -601,17 +648,268 @@
         <!-- Preview data -->
         @if (!string.IsNullOrWhiteSpace(Model.Fen))
         {
-            <script id="lichess-preview-data"
-                    type="application/json">
+            <script id="lichess-preview-data" type="application/json">
                 @Html.Raw(JsonSerializer.Serialize(new
                 {
                         fen = Model.Fen,
                         sideToMove = Model.SideToMove
                 }))
-    </script>
+           </script>
         }
 
         <div class="mb-5"></div>
     }
+    <!-- Search Result Preview Modal -->
 
+    <div class="modal fade" id="searchPuzzlePreviewModal" tabindex="-1" aria-labelledby="searchPuzzlePreviewModalLabel" aria-hidden="true">
+
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title" id="searchPuzzlePreviewModalLabel">
+                        Puzzle Preview
+                    </h5>
+
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="text-center mb-3">
+
+                        <h4 id="searchPreviewPuzzleId" class="mb-1"></h4>
+
+                        <div id="searchPreviewRating" class="text-muted"></div>
+                        <div id="searchPreviewSideToMove" class="fw-semibold mt-1"></div>
+                    </div>
+
+                    <div id="searchPreviewBoard" class="mx-auto mb-4" style="width:500px; max-width:100%;"></div>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-4">
+
+                            <div class="text-muted small">
+                                Rating
+                            </div>
+
+                            <div id="searchPreviewRatingDetail" class="fw-semibold"></div>
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            <div class="text-muted small">
+                                Popularity
+                            </div>
+
+                            <div id="searchPreviewPopularity" class="fw-semibold"></div>
+
+                        </div>
+
+                        <div class="col-md-4">
+
+                            <div class="text-muted small">
+                                Plays
+                            </div>
+
+                            <div id="searchPreviewPlays" class="fw-semibold"></div>
+
+                        </div>
+
+                        <div class="col-12">
+
+                            <div class="text-muted small">
+                                Themes
+                            </div>
+
+                            <div id="searchPreviewThemes"></div>
+
+                        </div>
+
+                        <div class="col-12">
+
+                            <div class="text-muted small">
+                                Opening
+                            </div>
+
+                            <div id="searchPreviewOpening"></div>
+
+                        </div>
+
+                        <div class="col-12">
+
+                            <a id="searchPreviewGameUrl" href="#" target="_blank" rel="noopener noreferrer">
+                                View original game on Lichess
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        Close
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
 </div>
+
+@section Scripts
+{
+    <script>
+        $(document).ready(function () {
+
+            const table = $('#lichessPuzzleTable').DataTable({
+                processing: true,
+                serverSide: true,
+                searching: false,
+                pageLength: 25,
+                lengthMenu: [10, 25, 50, 100],
+                order: [],
+                deferLoading: 0,
+
+                ajax: {
+                    url: '@Url.Action("Search", "LichessImport")',
+                    type: 'GET',
+                    data: function (d) {
+                        d.minimumRating = $('#minimumRating').val();
+                        d.maximumRating = $('#maximumRating').val();
+                        d.theme = $('#theme').val();
+                        d.openingTag = $('#openingTag').val();
+                    }
+                },
+
+                columns: [
+                    {
+                        data: 'puzzleId'
+                    },
+                    {
+                        data: 'rating'
+                    },
+                    {
+                        data: 'popularity'
+                    },
+                    {
+                        data: 'nbPlays'
+                    },
+                    {
+                        data: 'themes'
+                    },
+                    {
+                        data: 'openingTags',
+                        render: function (data) {
+                            return data ? data.replaceAll('_', ' ') : '-';
+                        }
+                    },
+                    {
+                        data: 'puzzleId',
+                        orderable: false,
+                        searchable: false,
+                        className: 'text-end',
+                        render: function (data) {
+                            return `<div class="d-flex justify-content-end gap-2"><button type="button" class="btn btn-sm btn-outline-primary preview-puzzle" data-puzzle-id="${data}">Preview</button><button type="button" class="btn btn-sm btn-success select-puzzle" data-puzzle-id="${data}">Select</button></div>`;
+                        }
+                    }
+                ]
+            });
+
+            $('#searchPuzzles').on('click', function () {
+                table.ajax.reload();
+            });
+            
+            $('#lichessPuzzleTable').on('click', '.preview-puzzle', function () {
+
+                const puzzleId = $(this).data('puzzle-id');
+
+                $.ajax({
+                    url: '@Url.Action("Preview", "LichessImport")',
+                    type: 'GET',
+                    data: { puzzleId: puzzleId },
+                    success: function (puzzle) {
+
+                        $('#searchPreviewPuzzleId').text('Puzzle ' + puzzle.puzzleId);
+                        $('#searchPreviewRating').text('Rating ' + puzzle.rating);
+                        const fenParts = puzzle.fen.split(' ');
+                        const sideToMove = fenParts.length > 1 && fenParts[1] === 'b' ? 'Black to move' : 'White to move';
+
+                        $('#searchPreviewSideToMove').text(sideToMove);
+                        $('#searchPreviewRatingDetail').text(puzzle.rating);
+                        $('#searchPreviewPopularity').text(puzzle.popularity);
+                        $('#searchPreviewPlays').text(puzzle.nbPlays);
+                        $('#searchPreviewThemes').text(puzzle.themes || '-');
+                        $('#searchPreviewOpening').text(puzzle.openingTags ? puzzle.openingTags.replaceAll('_', ' ') : '-');
+
+                        if (puzzle.gameUrl) {
+                            $('#searchPreviewGameUrl').attr('href', puzzle.gameUrl).show();
+                        }
+                        else {
+                            $('#searchPreviewGameUrl').hide();
+                        }
+
+                    const modalElement = document.getElementById('searchPuzzlePreviewModal');
+                    const modal = bootstrap.Modal.getOrCreateInstance(modalElement);
+
+                    modalElement.addEventListener('shown.bs.modal', function () {
+                        window.showPuzzleBoard(puzzle.fen);
+                    }, { once: true });
+
+                    modal.show();
+                    },
+                    error: function () {
+                        alert('The puzzle could not be loaded.');
+                    }
+                });
+
+        });
+
+        });
+    </script>
+
+    <script type="module">
+
+        import { Chessboard } from "https://cdn.jsdelivr.net/npm/cm-chessboard@8/src/Chessboard.js";
+
+        let searchPreviewBoard = null;
+
+        window.showPuzzleBoard = function (fen) {
+
+            const boardElement = document.getElementById('searchPreviewBoard');
+
+            if (!boardElement || !fen) {
+                return;
+            }
+
+            if (searchPreviewBoard) {
+                searchPreviewBoard.destroy();
+                searchPreviewBoard = null;
+            }
+
+            boardElement.innerHTML = '';
+
+            const fenParts = fen.split(' ');
+            const sideToMove = fenParts.length > 1 ? fenParts[1] : 'w';
+
+            searchPreviewBoard = new Chessboard(boardElement, {
+                position: fen,
+                orientation: sideToMove === 'b' ? 'black' : 'white',
+                assetsUrl: "https://cdn.jsdelivr.net/npm/cm-chessboard@8/assets/",
+                responsive: true
+            });
+        };
+
+    </script>
+}

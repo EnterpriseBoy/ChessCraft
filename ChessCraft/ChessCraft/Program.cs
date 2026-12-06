@@ -16,6 +16,7 @@ builder.Services.AddDbContext<ChessCraftContext>(options =>
 builder.Services.AddScoped<IChessProblemService, ChessProblemService>();
 builder.Services.AddScoped<ILichessPuzzleCsvService, LichessPuzzleCsvService>();
 builder.Services.AddScoped<ILichessPuzzleConverter, LichessPuzzleConverter>();
+builder.Services.AddScoped<ILichessPuzzleService, LichessPuzzleService>();
 
 var app = builder.Build();
 
